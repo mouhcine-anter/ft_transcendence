@@ -1,0 +1,88 @@
+export interface AlertEntry {
+  id: number;
+  wazuh_alert_id: string;
+  agent_id: string;
+  rule_id: string | null;
+  rule_level: number | null;
+  rule_description: string | null;
+  rule_groups: string[] | null;
+  event_time: string | null;
+  full_log: string | null;
+  src_ip: string | null;
+  event_type: string | null;
+  status: string;
+  received_at: string | null;
+  alert?: Record<string, unknown>;
+}
+
+export interface AlertsResponse {
+  items: AlertEntry[];
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+}
+
+export interface AlertCounts {
+  all: number;
+  new: number;
+  acknowledged: number;
+  investigating: number;
+  resolved: number;
+  false_positive: number;
+}
+
+export interface AlertFiltersResponse {
+  event_types: string[];
+}
+
+export interface AlertDetail {
+  alert: AlertEntry;
+}
+
+export interface AlertsQueryParams {
+  q?: string;
+  severity?: string;
+  event_type?: string;
+  minutes?: number;
+  page?: number;
+  per_page?: number;
+}
+
+export const ALERT_LEVELS = [
+  { value: "critical", label: "Critical", level: 12 },
+  { value: "high", label: "High", level: 8 },
+  { value: "medium", label: "Medium", level: 4 },
+  { value: "low", label: "Low", level: 0 },
+] as const;
+
+export const SEVERITIES = [{ value: "", label: "All" }, ...ALERT_LEVELS];
+
+export type TimeRange = { label: string; value: number | null };
+
+export const TIME_RANGES: TimeRange[] = [
+  { label: "All time", value: null },
+  { label: "Last 15 min", value: 15 },
+  { label: "Last hour", value: 60 },
+  { label: "Last 24 hours", value: 1440 },
+  { label: "Last 7 days", value: 10080 },
+];
+
+export function severityOf(level: number | null) {
+  const l = level ?? 0;
+  if (l >= 12) return { label: "CRITICAL", cls: "text-[#ff5c8a] bg-[#ff5c8a1a] border-[#ff5c8a55]", bar: "bg-[#ff5c8a]" };
+  if (l >= 8)  return { label: "HIGH",     cls: "text-[#ffa62b] bg-[#ffa62b1a] border-[#ffa62b55]", bar: "bg-[#ffa62b]" };
+  if (l >= 4)  return { label: "MEDIUM",   cls: "text-[#ffd166] bg-[#ffd1661a] border-[#ffd16655]", bar: "bg-[#ffd166]" };
+  return { label: "LOW", cls: "text-[#58b0ff] bg-[#58b0ff1a] border-[#58b0ff55]", bar: "bg-[#58b0ff]" };
+}
+
+export function statusStyle(status: string): string {
+  switch (status) {
+    case "new":           return "text-[#58b0ff] bg-[#58b0ff1a] border-[#58b0ff55]";
+    case "acknowledged":  return "text-[#d16bff] bg-[#d16bff1a] border-[#d16bff55]";
+    case "investigating": return "text-[#2dd4bf] bg-[#2dd4bf1a] border-[#2dd4bf55]";
+    case "resolved":      return "text-[#34d399] bg-[#34d3991a] border-[#34d39955]";
+    case "false_positive": return "border-amber-500/30 bg-amber-500/10 text-amber-300";
+    default:              return "text-[#9aa0c3] bg-white/5 border-white/10";
+  }
+}

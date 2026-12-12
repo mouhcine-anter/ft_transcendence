@@ -1,0 +1,115 @@
+import { X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import { getWorkspaceRoleLabel } from "@/features/global/workspaces/utils/workspace-role-label";
+
+import type { Invitation } from "../types/workspace-invitations.types";
+
+interface InvitationCardProps {
+    invitation: Invitation;
+    onCancel: (invitationId: string) => void;
+}
+
+function getRelativeTime(date: string): string {
+    const diffInSeconds = Math.floor(
+        (Date.now() - new Date(date).getTime()) / 1000
+    );
+
+    const minutes = Math.floor(diffInSeconds / 60);
+    const hours = Math.floor(diffInSeconds / 3600);
+    const days = Math.floor(diffInSeconds / 86400);
+
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+    if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    if (days === 1) return "Yesterday";
+    return `${days} days ago`;
+}
+
+function InvitationCard({
+    invitation,
+    onCancel,
+}: InvitationCardProps) {
+    const sentAt = getRelativeTime(invitation.createdAt);
+
+    const senderRole = invitation.senderUser.workspaceMembers.find(
+        (member) => member.workspaceId === invitation.workspaceId
+    )?.role;
+
+    return (
+        <article
+            className="
+                grid grid-cols-1 items-center gap-5
+                rounded-2xl border border-border
+                bg-card bg-[linear-gradient(160deg,#ffffff0b,#ffffff03)]
+                p-4 sm:grid-cols-2 sm:gap-6 sm:p-5
+                lg:grid-cols-[1.1fr_1.4fr_1fr_auto]
+                lg:gap-6 lg:px-[26px] lg:py-[22px]
+                transition-colors hover:border-t-primary/30
+            "
+        >
+            {/* Sender */}
+            <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-text-faint">
+                    Sent by
+                </span>
+
+                <span className="truncate text-base font-semibold text-text">
+                    {invitation.senderUser.username}
+                </span>
+
+                <span className="text-[13px] text-text-muted">
+                    {senderRole ? getWorkspaceRoleLabel(senderRole) : "Unknown role"}
+                </span>
+            </div>
+
+            {/* Invited user */}
+            <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-text-faint">
+                    Invited user
+                </span>
+
+                <span className="truncate text-base font-semibold text-text">
+                    {invitation.invitedUser.username}
+                </span>
+
+                <span className="truncate text-[13px] text-text-muted">
+                    {invitation.invitedUser.email}
+                </span>
+            </div>
+
+            {/* Invitation role and date */}
+            <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-text-faint">
+                    Joining as
+                </span>
+
+                <span
+                    className={`
+                        text-sm font-bold tracking-[0.06em]
+                        ${invitation.role === "SOC_ADMIN"
+                            ? "text-role-admin"
+                            : "text-role-analyst"}
+                    `}
+                >
+                    {getWorkspaceRoleLabel(invitation.role)}
+                </span>
+
+                <span className="text-[13px] text-text-muted">
+                    {sentAt}
+                </span>
+            </div>
+
+            {/* Cancel button */}
+            <Button
+                variant="danger"
+                onClick={() => onCancel(invitation.id)}
+                className="h-[38px] w-full whitespace-nowrap px-4 sm:col-span-2 lg:col-span-1 lg:w-auto"
+            >
+                <X size={16} aria-hidden="true" />
+                Cancel invitation
+            </Button>
+        </article>
+    );
+}
+
+export default InvitationCard;

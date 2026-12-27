@@ -8,6 +8,9 @@
 [![Stack](https://img.shields.io/badge/stack-React%20%7C%20NestJS%20%7C%20FastAPI-3558c8)](#technical-stack)
 [![Database](https://img.shields.io/badge/database-PostgreSQL-336791)](#database-schema)
 [![Deployment](https://img.shields.io/badge/deployment-Docker%20Compose-2496ED)](#instructions)
+[![Live demo](https://img.shields.io/badge/live-defendsoc.softixe.com-2ea44f)](https://defendsoc.softixe.com/)
+
+> **Live demo:** [https://defendsoc.softixe.com/](https://defendsoc.softixe.com/)
 
 > **Project context:** DefendSOC is our team's implementation of the 42 **ft_transcendence** web application project. The selected module plan targets **14 mandatory points + 6 bonus points = 20 proposed points**. The subject requires at least **14 validated points**; each module must meet its criteria and be demonstrated during peer evaluation. This is a plan, not an official evaluation result.
 
